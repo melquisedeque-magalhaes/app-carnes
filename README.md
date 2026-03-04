@@ -1,4 +1,34 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+## Carne Varões App
+
+Aplicação Next.js para gestão de carnês com persistência no Supabase.
+
+## Configurar Supabase
+
+1. Crie um projeto no Supabase.
+2. No SQL Editor, execute:
+
+```sql
+create table if not exists public.app_state (
+	id text primary key,
+	data jsonb not null default '[]'::jsonb,
+	updated_at timestamptz not null default now()
+);
+```
+
+3. Crie o arquivo `.env.local` na raiz com:
+
+```env
+NEXT_PUBLIC_SUPABASE_URL=YOUR_SUPABASE_URL
+NEXT_PUBLIC_SUPABASE_ANON_KEY=YOUR_SUPABASE_ANON_KEY
+```
+
+4. Rode o projeto:
+
+```bash
+pnpm dev
+```
+
+Sem essas variáveis, o app não persiste dados.
 
 ## Getting Started
 
