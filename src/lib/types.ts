@@ -14,6 +14,7 @@ export interface Parcela {
 export interface Cliente {
   id: string;
   nome: string;
+  telefone?: string;
   parcelas: Parcela[];
 }
 
@@ -26,5 +27,6 @@ export interface Carne {
   quantidadeParcelas: number;
   dataInicio: string;
   clientes: Cliente[];
+  pix?: string;
   createdAt: string;
 }

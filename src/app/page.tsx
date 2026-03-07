@@ -83,7 +83,9 @@ async function gerarImagemParcela(
   cliente: string,
   tituloCarne: string,
   descricaoCarne: string,
-  versiculoCarne: string
+  versiculoCarne: string,
+  pixCarne: string,
+  quantidadeTotal: number
 ): Promise<string | null> {
   const canvas = canvasRef.current;
   if (!canvas) return null;
@@ -114,7 +116,7 @@ async function gerarImagemParcela(
     ctx.fillRect(0, 0, canvas.width, canvas.height);
   }
 
-  desenharTexto(ctx, canvas, parcela, valor, cliente, tituloCarne, descricaoCarne, versiculoCarne);
+  desenharTexto(ctx, canvas, parcela, valor, cliente, tituloCarne, descricaoCarne, versiculoCarne, pixCarne, quantidadeTotal);
   return canvas.toDataURL("image/png");
 }
 
@@ -126,7 +128,9 @@ function desenharTexto(
   cliente: string, 
   tituloCarne: string,
   descricaoCarne: string,
-  versiculoCarne: string
+  versiculoCarne: string,
+  pixCarne: string,
+  quantidadeTotal: number
 ) {
   const tituloExibicao = parcela.titulo || tituloCarne;
   const descricaoExibicao = parcela.descricao || descricaoCarne;
@@ -219,9 +223,10 @@ function desenharTexto(
   };
 
   drawRow("Contribuidor", cliente || "-", false);
+  drawRow("PIX", pixCarne || "-", false);
   drawRow("Valor", `R$ ${valor.toFixed(2)}`, true);
+  drawRow("Parcela", `${parcela.numero} de ${quantidadeTotal}`, false);
   drawRow("Referência", `${meses[parcela.mes - 1]} de ${parcela.ano}`, false);
-
 
   const stubY = cardY + cardH - 92;
 
@@ -247,6 +252,7 @@ export default function Home() {
   const [novoVersiculo, setNovoVersiculo] = useState("");
   const [novoValor, setNovoValor] = useState("");
   const [novaQuantidade, setNovaQuantidade] = useState("12");
+  const [novoPix, setNovoPix] = useState("");
   const [novaDataInicio, setNovaDataInicio] = useState(() => {
     const now = new Date();
     return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
@@ -330,6 +336,7 @@ export default function Home() {
       quantidadeParcelas: Number(novaQuantidade),
       dataInicio: novaDataInicio,
       clientes: [],
+      pix: novoPix,
       createdAt: new Date().toISOString(),
     };
 
@@ -339,6 +346,7 @@ export default function Home() {
     setNovoVersiculo("");
     setNovoValor("");
     setNovaQuantidade("12");
+    setNovoPix("");
     setIsOpenCriarCarne(false);
   };
 
@@ -461,7 +469,9 @@ export default function Home() {
       cliente.nome,
       carne.titulo,
       carne.descricao,
-      carne.versiculo
+      carne.versiculo,
+      carne.pix || "",
+      carne.quantidadeParcelas
     );
     if (!imagem) return;
     
@@ -516,7 +526,9 @@ export default function Home() {
       cliente.nome,
       carne.titulo,
       carne.descricao,
-      carne.versiculo
+      carne.versiculo,
+      carne.pix || "",
+      carne.quantidadeParcelas
     );
     if (!imagem) return;
 
@@ -671,6 +683,15 @@ export default function Home() {
                       </Button>
                     </PopoverContent>
                   </Popover>
+                </div>
+                <div>
+                  <Label htmlFor="pix" className="mb-2 block">Chave PIX</Label>
+                  <Input
+                    id="pix"
+                    value={novoPix}
+                    onChange={(e: ChangeEvent<HTMLInputElement>) => setNovoPix(e.target.value)}
+                    placeholder="CPF, CNPJ, telefone ou email"
+                  />
                 </div>
                 <Button onClick={handleCriarCarne} className="w-full">
                   Criar Carnê
